@@ -5,22 +5,17 @@ plugins: requests-mock-1.12.1, platformdirs-4.14.10
 collected 91 items
 
 test_postcode_cache.py FFFFFFFFFFFFF                                     [ 14%]
-test_postcode_cli.py ................................                    [ 49%]
-test_postcode_functions.py ............................................. [ 98%]
+test_postcode_cli.py ...FFFFFFFFFFFFFFFFFFFFFF.F.....                    [ 49%]
+test_postcode_functions.py ......FFFFFFF.F.............F.F.............. [ 98%]
 .                                                                        [100%]
 
-======================== 13 failed, 78 passed in 7.07s =========================
+======================== 46 failed, 45 passed in 6.52s =========================
 ************* Module postcode_functions
-postcode_functions.py:13:4: W2301: Unnecessary ellipsis constant (unnecessary-ellipsis)
-postcode_functions.py:19:4: W2301: Unnecessary ellipsis constant (unnecessary-ellipsis)
-postcode_functions.py:16:15: W0613: Unused argument 'cache' (unused-argument)
-postcode_functions.py:45:4: R1720: Unnecessary "elif" after "raise", replace only that "elif" with "if" (no-else-raise)
-postcode_functions.py:76:10: W1309: Using an f-string that does not have any interpolated variables (f-string-without-interpolation)
+postcode_functions.py:49:4: R1720: Unnecessary "elif" after "raise", replace only that "elif" with "if" (no-else-raise)
+postcode_functions.py:85:10: W1309: Using an f-string that does not have any interpolated variables (f-string-without-interpolation)
 postcode_functions.py:4:0: C0411: standard import "os" should be placed before third party import "requests" (wrong-import-order)
 postcode_functions.py:5:0: C0411: standard import "json" should be placed before third party import "requests" (wrong-import-order)
-postcode_functions.py:4:0: W0611: Unused import os (unused-import)
-postcode_functions.py:5:0: W0611: Unused import json (unused-import)
 
 ------------------------------------------------------------------
-Your code has been rated at 8.64/10 (previous run: 8.64/10, +0.00)
+Your code has been rated at 9.49/10 (previous run: 9.49/10, +0.00)
 
