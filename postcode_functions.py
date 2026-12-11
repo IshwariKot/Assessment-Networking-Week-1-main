@@ -1,10 +1,11 @@
 """Functions that interact with the Postcode API."""
-
-import requests as req
 import os
 import json
+import requests as req
 
-CACHE_FILE = os.path.join(os.path.dirname(__file__), "./postcode_cache.json")
+
+BASE_URL = "https://api.postcodes.io/postcodes"
+CACHE_FILE = "./postcode_cache.json"
 
 
 def load_cache() -> dict:
@@ -17,7 +18,7 @@ def load_cache() -> dict:
 
 def save_cache(cache: dict):
     """Saves the cache to a file as JSON"""
-    with open(CACHE_FILE, "r", encoding="utf-8") as file:
+    with open(CACHE_FILE, "w", encoding="utf-8") as file:
         json.dump(cache, file)
 
 
@@ -36,10 +37,18 @@ def validate_postcode(postcode: str) -> bool:
     """Checks if is a valid postcode"""
     if not isinstance(postcode, str):
         raise TypeError("Function expects a string.")
+
     cache = load_cache()
-    url = f"https://api.postcodes.io/postcodes/{postcode}/validate"
+    if postcode in cache:
+        if "valid" in cache[postcode]:
+            return cache[postcode]["valid"]
+
+    url = f"{BASE_URL}/{postcode}/validate"
     results = fetch_data(url)
-    cache.setdefault(postcode, {})["valid"] = results
+
+    if postcode not in cache:
+        cache[postcode] = {}
+    cache[postcode]["valid"] = results
     save_cache(cache)
     return results
 
@@ -48,10 +57,10 @@ def get_postcode_for_location(lat: float, long: float) -> str:
     """returns nearest postcode for lat and long"""
     if not isinstance(lat, float):
         raise TypeError("Function expects two floats.")
-    elif not isinstance(long, float):
+    if not isinstance(long, float):
         raise TypeError("Function expects two floats.")
 
-    url = f"https://api.postcodes.io/postcodes?lon={long}&lat={lat}"
+    url = f"{BASE_URL}?lon={long}&lat={lat}"
     results = fetch_data(url)
     if not results:
         raise ValueError("No relevant postcode found.")
@@ -64,11 +73,14 @@ def get_postcode_completions(postcode_start: str) -> list[str]:
     if not isinstance(postcode_start, str):
         raise TypeError("Function expects a string.")
     cache = load_cache()
-    if postcode_start in cache and "completions" in cache[postcode_start]:
-        return cache[postcode_start]["completions"]
-    url = f"https://api.postcodes.io/postcodes/{postcode_start}/autocomplete"
+    if postcode_start in cache:
+        if "completions" in cache[postcode_start]:
+            return cache[postcode_start]["completions"]
+    url = f"{BASE_URL}/{postcode_start}/autocomplete"
     results = fetch_data(url) or []
-    cache.setdefault(postcode_start, {})["completions"] = results
+    if postcode_start not in cache:
+        cache[postcode_start] = {}
+    cache[postcode_start]["completions"] = results
     save_cache(cache)
     return results
 
@@ -82,9 +94,7 @@ def get_postcodes_details(postcodes: list[str]) -> dict:
         if not isinstance(postcode, str):
             raise TypeError("Function expects a list of strings.")
 
-    url = f"https://api.postcodes.io/postcodes"
-
-    response = req.post(url, json={"postcodes": postcodes}, timeout=10)
+    response = req.post(BASE_URL, json={"postcodes": postcodes}, timeout=10)
 
     if response.status_code != 200:
         raise req.RequestException("Unable to access API.")
