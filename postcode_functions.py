@@ -4,19 +4,21 @@ import requests as req
 import os
 import json
 
-CACHE_FILE = "./postcode_cache.json"
+CACHE_FILE = os.path.join(os.path.dirname(__file__), "./postcode_cache.json")
 
 
 def load_cache() -> dict:
     """Loads the cache from a file and converts it from JSON to a dictionary."""
-    # This function is used in Task 3, you can ignore it for now.
-    ...
+    if not os.path.exists(CACHE_FILE):
+        return {}
+    with open(CACHE_FILE, "r", encoding="utf-8") as file:
+        return json.load(file)
 
 
 def save_cache(cache: dict):
     """Saves the cache to a file as JSON"""
-    # This function is used in Task 3, you can ignore it for now.
-    ...
+    with open(CACHE_FILE, "r", encoding="utf-8") as file:
+        json.dump(cache, file)
 
 
 def fetch_data(url: str):
@@ -34,9 +36,11 @@ def validate_postcode(postcode: str) -> bool:
     """Checks if is a valid postcode"""
     if not isinstance(postcode, str):
         raise TypeError("Function expects a string.")
-
+    cache = load_cache()
     url = f"https://api.postcodes.io/postcodes/{postcode}/validate"
     results = fetch_data(url)
+    cache.setdefault(postcode, {})["valid"] = results
+    save_cache(cache)
     return results
 
 
@@ -59,9 +63,14 @@ def get_postcode_completions(postcode_start: str) -> list[str]:
     "returns possible combinations for the postcode start "
     if not isinstance(postcode_start, str):
         raise TypeError("Function expects a string.")
+    cache = load_cache()
+    if postcode_start in cache and "completions" in cache[postcode_start]:
+        return cache[postcode_start]["completions"]
     url = f"https://api.postcodes.io/postcodes/{postcode_start}/autocomplete"
-    results = fetch_data(url)
-    return results or []
+    results = fetch_data(url) or []
+    cache.setdefault(postcode_start, {})["completions"] = results
+    save_cache(cache)
+    return results
 
 
 def get_postcodes_details(postcodes: list[str]) -> dict:
