@@ -9,7 +9,7 @@ test_postcode_cli.py .FFFFFFFFFFFFFFFFFFFFFFFF.F.....                    [ 49%]
 test_postcode_functions.py ............................................. [ 98%]
 .                                                                        [100%]
 
-======================== 38 failed, 53 passed in 4.45s =========================
+======================== 38 failed, 53 passed in 3.58s =========================
 ************* Module postcode_functions
 postcode_functions.py:13:4: W2301: Unnecessary ellipsis constant (unnecessary-ellipsis)
 postcode_functions.py:19:4: W2301: Unnecessary ellipsis constant (unnecessary-ellipsis)
@@ -22,5 +22,5 @@ postcode_functions.py:4:0: W0611: Unused import os (unused-import)
 postcode_functions.py:5:0: W0611: Unused import json (unused-import)
 
 ------------------------------------------------------------------
-Your code has been rated at 8.62/10 (previous run: 8.62/10, +0.00)
+Your code has been rated at 8.64/10 (previous run: 8.64/10, +0.00)
 
