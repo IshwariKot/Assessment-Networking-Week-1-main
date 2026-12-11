@@ -9,7 +9,7 @@ if __name__ == "__main__":
 
     parser.add_argument("--mode", "-m", required=True,
                         choices=["validate", "complete"])
-    parser.add_argument("postcode", type=str)
+    parser.add_argument("postcode", required=True, type=str)
 
     args = parser.parse_args()
 
