@@ -6,6 +6,7 @@ import json
 
 CACHE_FILE = "./postcode_cache.json"
 
+
 def load_cache() -> dict:
     """Loads the cache from a file and converts it from JSON to a dictionary."""
     # This function is used in Task 3, you can ignore it for now.
@@ -18,18 +19,66 @@ def save_cache(cache: dict):
     ...
 
 
+def fetch_data(url: str):
+    """Following DRY principle. makes a get request and returns the result from the API"""
+    response = req.get(url, timeout=10)
+
+    if response.status_code != 200:
+        raise req.RequestException("Unable to access API.")
+
+    results = response.json()["result"]
+    return results
+
 
 def validate_postcode(postcode: str) -> bool:
-    pass
+    """Checks if is a valid postcode"""
+    if not isinstance(postcode, str):
+        raise TypeError("Function expects a string.")
+
+    url = f"https://api.postcodes.io/postcodes/{postcode}/validate"
+    results = fetch_data(url)
+    return results
 
 
 def get_postcode_for_location(lat: float, long: float) -> str:
-    pass
+    """returns nearest postcode for lat and long"""
+    if not isinstance(lat, float):
+        raise TypeError("Function expects two floats.")
+    elif not isinstance(long, float):
+        raise TypeError("Function expects two floats.")
+
+    url = f"https://api.postcodes.io/postcodes?lon={long}&lat={lat}"
+    results = fetch_data(url)
+    if not results:
+        raise ValueError("No relevant postcode found.")
+
+    return results[0]["postcode"]
 
 
 def get_postcode_completions(postcode_start: str) -> list[str]:
-    pass
+    "returns possible combinations for the postcode start "
+    if not isinstance(postcode_start, str):
+        raise TypeError("Function expects a string.")
+    url = f"https://api.postcodes.io/postcodes/{postcode_start}/autocomplete"
+    results = fetch_data(url)
+    return results or []
 
 
 def get_postcodes_details(postcodes: list[str]) -> dict:
-    pass
+    """returns postcode details"""
+    if not isinstance(postcodes, list):
+        raise TypeError("Function expects a list of strings.")
+
+    for postcode in postcodes:
+        if not isinstance(postcode, str):
+            raise TypeError("Function expects a list of strings.")
+
+    url = f"https://api.postcodes.io/postcodes"
+
+    response = req.post(url, json={"postcodes": postcodes}, timeout=10)
+
+    if response.status_code != 200:
+        raise req.RequestException("Unable to access API.")
+
+    results = response.json()["result"]
+    return results
